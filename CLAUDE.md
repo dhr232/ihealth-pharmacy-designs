@@ -53,7 +53,7 @@ Multi-page full-stack website for **iHealth Pharmacy** (Chilliwack, BC).
 ## Email and Notifications (one inbox rule)
 
 - **The one and only pharmacy email is `info@ihealthpharmacy.ca`** (`PHARMACY_INFO.email` in `data/pharmacy-info.ts`). Never add another contact address (no `hello@`, `pharmacy@`, Gmail, etc.) to pages, copy, schema or code. Always read it from `PHARMACY_INFO.email`.
-- **Every form submission must also email `info@ihealthpharmacy.ca`** (pharmacist notification), in addition to any confirmation sent to the patient. Today that covers: appointment booking (all services: minor ailments, vaccines, medication review, etc.) via `sendStaffBookingNotification`; new prescription, refill and transfer via `sendStaffRefillNotification`; contact form (`/api/contact`) and newsletter sign-up (`/api/newsletter/subscribe`) via `sendStaffFormAlert`. All live in `lib/resend.ts`.
+- **Every form submission must also email `info@ihealthpharmacy.ca`** (pharmacist notification), in addition to any confirmation sent to the patient. Today that covers: appointment booking (all services: minor ailments, vaccines, medication review, etc.) via `sendStaffBookingNotification`; new prescription, refill and transfer via `sendStaffRefillNotification`; contact form (`/api/contact`), newsletter sign-up (`/api/newsletter/subscribe`) and job applications (`/api/careers`, resume attached) via `sendStaffFormAlert`. All live in `lib/resend.ts`.
 - **Any new form or alert must follow the same pattern**: submit to our own `/api/...` route and send the staff alert to `DEFAULT_DISPENSARY_ALERT_EMAIL` (which is `PHARMACY_INFO.email`). Do not use third-party form services (Web3Forms etc.).
 - `DEFAULT_DISPENSARY_ALERT_EMAIL` is intentionally NOT overridable by an env var. The old `DISPENSARY_ALERT_EMAIL` variable is no longer read and can be deleted from Hostinger.
 - The Resend *sender* (`RESEND_FROM_EMAIL`, default `notifications@notifications.ihealthpharmacy.ca`) is a sending identity on a verified Resend domain, not a mailbox; change it only after verifying the new domain in Resend.
@@ -61,13 +61,17 @@ Multi-page full-stack website for **iHealth Pharmacy** (Chilliwack, BC).
 
 ## Routes
 
-Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies`
+Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies` `/careers`
 
 **Booking is `ihealthpharmacy.ca/book` only.** The old `booking.ihealthpharmacy.ca` subdomain is retired: it ran as a second copy of the site with its own Hostinger environment variables, and a variable missing there broke photo uploads. `middleware.ts` (via `bookingSubdomainRedirect` in `lib/routes.ts`) sends any page request on it to the same page on the main site with a 308, `/` -> `/book`. Always link with `getBookingUrl()`; never hard-code the subdomain. Once traffic to it has stopped, the subdomain can be deleted in hPanel (Domains > Subdomains).
 
 Admin (protected, 2FA): `/admin` `/admin/login`
 
 API routes under `/api/` -- all dynamic server-rendered.
+
+## Careers
+
+`/careers` form -> `POST /api/careers` (multipart). Open roles live in `OPEN_ROLES` in `data/careers.ts` (one role shows as fixed text, two or more as a dropdown). Each application is emailed to info@ with the resume attached, confirmed to the applicant (`sendApplicationConfirmationEmail`), and saved to the `JobApplication` table. Resumes (PDF/Word, 4 MB, file signature checked) are stored PRIVATELY in `<UPLOAD_DIR>/resumes` and downloadable only from the admin Applications tab (`/api/admin/applications/[id]/resume`); deleting an application deletes its resume. If storage or the database fails, the email still goes and the applicant still sees success.
 
 ## Layout
 
@@ -90,13 +94,14 @@ Start command: `npm start`
 ## CI
 
 `.github/workflows/ci.yml` on push to `main` only (it does not run on pull requests, so run lint, tests and typecheck locally before merging):
-1. Install deps (`npm ci`)
-2. Lint (`npm run lint`)
-3. Prisma generate
-4. Typecheck (`npx tsc --noEmit`)
-5. Build (`npm run build`)
+1. Install deps (`npm ci`) -- CI uses Node 22's npm 10, which is stricter about peer dependencies than a newer local npm. If you change dependencies, check with `npx npm@10 ci` before merging.
+2. Prisma generate
+3. Lint (`npm run lint`)
+4. Tests (`npm test`)
+5. Typecheck (`npx tsc --noEmit`)
+6. Build (`npm run build`)
 
-`.github/workflows/audit.yml` runs `npm audit --omit=dev --audit-level=high` on every pull request, every push to `main` and weekly (Mondays). A failure means a production dependency has a known high/critical vulnerability: run `npm audit fix`, then lint, `npx tsc --noEmit`, tests and build, and commit `package-lock.json`. Do not merge with it red and do not add `--force` fixes without testing. Dependabot (`.github/dependabot.yml`) opens routine grouped updates monthly; merge or close them so they do not pile up.
+`.github/workflows/audit.yml` runs `npm audit --omit=dev --audit-level=high` on every pull request, every push to `main` and weekly (Mondays). A failure means a production dependency has a known high/critical vulnerability: run `npm audit fix`, then lint, `npx tsc --noEmit`, tests and build, and commit `package-lock.json`. Do not merge with it red and do not add `--force` fixes without testing. Dependabot (`.github/dependabot.yml`) opens routine grouped updates monthly; merge or close them so they do not pile up. It is told to skip `@types/node` majors (the server runs Node 22) and TypeScript 7 (not yet supported by typescript-eslint, which `eslint-config-next` uses); lift the TypeScript ignore once typescript-eslint supports 7. `package.json` `overrides` pins `effect` (pulled in by the Prisma CLI, which pins an older 3.x with a ReDoS advisory) to a patched 3.x; drop the override when a Prisma upgrade ships a fixed `effect`.
 
 `.github/workflows/smoke.yml` runs `.github/smoke/smoke.mjs` against the LIVE site after every push to `main` (it waits 10 minutes for Hostinger to deploy), every morning, and on demand. It calls `/api/health` (database, writable `UPLOAD_DIR`, `SESSION_SECRET`, `RESEND_API_KEY`; reports pass/fail only, never values), loads the key pages, checks that booking slots are open, that flu/COVID booking is refused, that the retired booking subdomain redirects to the main site, and that admin sign-in answers. A red run means something is wrong on production: fix it before anything else. Run it yourself with `SMOKE_URL=https://ihealthpharmacy.ca node .github/smoke/smoke.mjs`. When you add a server setting the site cannot work without, add it to `app/api/health/route.ts` so a missing value is caught on the next deploy.
 

@@ -299,6 +299,9 @@ export default function Footer({ logoHref = "/" }: FooterProps = {}) {
           <p>© {new Date().getFullYear()} {PHARMACY_INFO.legalName}. All rights reserved.</p>
           
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <Link href="/careers" className="hover:text-blue-400 transition">
+              Careers
+            </Link>
             <Link href="/privacy" className="hover:text-blue-400 transition">
               Privacy Policy
             </Link>

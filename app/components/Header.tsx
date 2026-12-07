@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Briefcase,
+  RefreshCw,
   ArrowLeftRight,
   Menu,
   X,
   Phone,
-  RefreshCw,
   Stethoscope,
   FileText,
   Syringe,
@@ -20,11 +21,12 @@ import {
   HeartHandshake,
   ShieldCheck,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import MobileNav from "./MobileNav";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { MegaMenu, MegaMenuItem } from "@/components/ui/mega-menu";
 import { PHARMACY_INFO } from "@/data/pharmacy-info";
-import { getBookingUrl, getMainSiteUrl } from "@/lib/routes";
+import { getMainSiteUrl } from "@/lib/routes";
 
 const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
   {
@@ -189,6 +191,13 @@ const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
             iconClass: "border-purple-200/80 bg-purple-100 text-purple-700 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
             href: "/about#multilingual",
           },
+          {
+            label: "Careers",
+            description: "Join our team in Chilliwack",
+            icon: Briefcase,
+            iconClass: "border-emerald-200/80 bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
+            href: "/careers",
+          },
         ],
       },
       {
@@ -230,6 +239,24 @@ interface HeaderProps {
 
 export default function Header({ logoHref }: HeaderProps = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sheetTop, setSheetTop] = useState(72);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    menuButtonRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  function toggleMobile() {
+    if (mobileOpen) {
+      closeMobile();
+      return;
+    }
+    // The announcement bar above the header scrolls away, so measure where the header ends now.
+    setSheetTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 72)));
+    setMobileOpen(true);
+  }
   const resolvedLogoHref = logoHref || (typeof window !== "undefined" ? getMainSiteUrl("/") : "/");
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -248,8 +275,8 @@ export default function Header({ logoHref }: HeaderProps = {}) {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-[90rem] items-center justify-between gap-3 px-4 xl:px-8">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-[90rem] items-center justify-between gap-2 px-4 sm:gap-3 xl:px-8">
         {/* Brand Logo */}
         <Link
           href={resolvedLogoHref}
@@ -320,151 +347,45 @@ export default function Header({ logoHref }: HeaderProps = {}) {
         </div>
 
         {/* Mobile Menu Trigger */}
-        <div className="flex items-center gap-2 xl:hidden">
+        <div className="flex items-center gap-1.5 sm:gap-2 xl:hidden">
           {/* Quick Call icon for mobile header */}
           <a
             href={`tel:+1${PHARMACY_INFO.phoneRaw}`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 max-[339px]:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 max-[339px]:hidden"
             aria-label={`Call ${PHARMACY_INFO.phoneDisplay}`}
           >
-            <Phone size={14} />
+            <Phone size={18} />
           </a>
 
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
+            ref={menuButtonRef}
+            type="button"
+            onClick={toggleMobile}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+            className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition ${
+              mobileOpen
+                ? "border-[var(--brand)] bg-[var(--brand-subtle)] text-[var(--brand)]"
+                : "border-slate-200 text-slate-700 hover:bg-slate-100"
+            }`}
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            <span className="max-[419px]:sr-only">{mobileOpen ? "Close" : "Menu"}</span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile menu sheet */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.nav
-            id="mobile-nav"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-slate-200 bg-white px-5 xl:hidden max-h-[85vh] overflow-y-auto"
-            aria-label="Mobile Navigation"
-          >
-            <div className="flex flex-col gap-3 py-4">
-              {/* Primary Mobile Action Buttons */}
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href={getBookingUrl()}
-                  onClick={() => setMobileOpen(false)}
-                  className="bg-[var(--brand-secondary)] hover:bg-[var(--brand-secondary-hover)] inline-flex items-center justify-center rounded-lg py-2.5 text-center text-xs font-bold text-white transition"
-                >
-                  Book Online
-                </Link>
-                <Link
-                  href="/prescription-refills"
-                  onClick={() => setMobileOpen(false)}
-                  className="bg-[var(--brand)] hover:bg-[var(--brand-hover)] inline-flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-center text-xs font-bold text-white transition"
-                >
-                  <RefreshCw size={12} />
-                  <span>Request Refill</span>
-                </Link>
-              </div>
-
-              {/* Home Link */}
-              <div className="border-b border-slate-100 pb-2.5">
-                <Link
-                  href={resolvedLogoHref}
-                  onClick={(e) => {
-                    setMobileOpen(false);
-                    handleLogoClick(e);
-                  }}
-                  className="block text-sm font-bold text-slate-900 py-1 hover:text-[var(--brand)] transition-colors"
-                >
-                  Home
-                </Link>
-              </div>
-
-              {/* Categorised Navigation Links */}
-              {IHEALTH_NAV_ITEMS.map((item) => (
-                <div key={item.id} className="border-b border-slate-100 pb-2.5">
-                  {item.link ? (
-                    <Link
-                      href={item.link}
-                      onClick={() => setMobileOpen(false)}
-                      {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="block text-sm font-bold text-slate-900 py-1"
-                    >
-                      {item.external ? "Book a Doctor Appointment" : item.label}
-                    </Link>
-                  ) : (
-                    <div>
-                      <div className="flex items-center justify-between py-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-teal-800">
-                          {item.label}
-                        </p>
-                        {item.badge && (
-                          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#3D5FE0]">
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-                      {item.featureCard && (
-                        <Link
-                          href={item.featureCard.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="mt-1 mb-2 flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-50/70 to-indigo-50/40 p-2.5 border border-blue-100/80 text-xs font-medium text-slate-800 hover:bg-blue-100/50 transition-colors"
-                        >
-                          <div className="flex items-center gap-2 truncate pr-2">
-                            <span className="inline-flex shrink-0 items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#3D5FE0] text-white">
-                              {item.featureCard.badge}
-                            </span>
-                            <span className="font-bold text-xs text-slate-900 truncate">{item.featureCard.title}</span>
-                          </div>
-                          <span className="text-[#3D5FE0] font-bold text-xs shrink-0">&rarr;</span>
-                        </Link>
-                      )}
-                      <div className="mt-1 space-y-1 pl-2">
-                        {item.subMenus?.map((sub) => (
-                          <div key={sub.title} className="mb-2">
-                            <p className="text-[11px] font-semibold text-slate-400 mb-1">
-                              {sub.title}
-                            </p>
-                            <div className="space-y-1">
-                              {sub.items.map((subItem) => (
-                                <Link
-                                  key={subItem.label}
-                                  href={subItem.href || "#"}
-                                  onClick={() => setMobileOpen(false)}
-                                  {...(subItem.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                  className="flex items-center justify-between rounded-lg py-1.5 px-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-teal-700"
-                                >
-                                  <span>{subItem.label}</span>
-                                  <span className="text-[10px] text-slate-400">{subItem.external ? "Opens site" : "View"}</span>
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {/* Direct Phone Call Button */}
-              <a
-                href={`tel:+1${PHARMACY_INFO.phoneRaw}`}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 py-2.5 text-center text-xs font-bold text-slate-800 hover:bg-slate-50"
-              >
-                <Phone size={14} />
-                <span>Call Pharmacy: {PHARMACY_INFO.phoneDisplay}</span>
-              </a>
-            </div>
-          </motion.nav>
+          <MobileNav
+            items={IHEALTH_NAV_ITEMS}
+            top={sheetTop}
+            homeHref={resolvedLogoHref}
+            onHomeClick={handleLogoClick}
+            onClose={closeMobile}
+          />
         )}
       </AnimatePresence>
     </header>

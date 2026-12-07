@@ -11,3 +11,11 @@ updates:
       all-dependencies:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # The server runs Node 22, so Node type definitions stay on 22.x.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint (used by eslint-config-next) does not support TypeScript 7 yet.
+      # Remove this once it does.
+      - dependency-name: "typescript"
+        versions: [">=7"]
