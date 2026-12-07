@@ -61,7 +61,17 @@ Multi-page full-stack website for **iHealth Pharmacy** (Chilliwack, BC).
 
 ## Routes
 
-Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies` `/careers`
+Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies` `/careers` `/llms.txt` (AI summary, built from `PHARMACY_INFO` in `app/llms.txt/route.ts`)
+
+`/services/vaccinations` permanently redirects to `/vaccinations` (`next.config.mjs`), and `www.` redirects to the bare domain (`wwwRedirect` in `lib/routes.ts`, via `middleware.ts`).
+
+## SEO rules
+
+- **Never put `alternates.canonical` in `app/layout.tsx`.** Every page inherits it, which told Google every page was a copy of the homepage. Each page sets its own canonical.
+- New pages: `export const metadata = pageMetadata({ title, description, path })` from `lib/seo.ts` (canonical, Open Graph, Twitter). Titles leave out the brand; the root template adds " | iHealth Pharmacy".
+- `"use client"` pages cannot export metadata: put it in a segment `layout.tsx` next to the page (see `app/contact/layout.tsx`).
+- Add new public pages to `app/sitemap.ts` and, if useful to AI assistants, to `app/llms.txt/route.ts`.
+- Pages whose content sits behind `<Suspense>` + `useSearchParams` render only the fallback in static HTML: give the fallback the page's H1 (see `/book`, `/health-tips`).
 
 **Booking is `ihealthpharmacy.ca/book` only.** The old `booking.ihealthpharmacy.ca` subdomain is retired: it ran as a second copy of the site with its own Hostinger environment variables, and a variable missing there broke photo uploads. `middleware.ts` (via `bookingSubdomainRedirect` in `lib/routes.ts`) sends any page request on it to the same page on the main site with a 308, `/` -> `/book`. Always link with `getBookingUrl()`; never hard-code the subdomain. Once traffic to it has stopped, the subdomain can be deleted in hPanel (Domains > Subdomains).
 
@@ -136,6 +146,7 @@ committed SQL migrations and are applied automatically by the Hostinger build.
 - `lib/auth.ts` -- session encryption, 2FA, seeded staff constants
 - `lib/prisma.ts` -- Prisma global singleton
 - `lib/resend.ts` -- Resend email helpers
+- `lib/seo.ts` -- `pageMetadata()`, `breadcrumbJsonLd()`, site URL/name constants
 - `lib/content.ts` -- blog posts + announcements: DB reads/writes, one-time import of the code-file seed, code-file fallback
 - `lib/uploads.ts` + `app/media/[...path]/route.ts` -- save uploads to `UPLOAD_DIR` and serve them at `/media/...`
 - `lib/appointment-store.ts` -- shared in-memory fallback Map for appointment status (dev/demo mode)

@@ -144,6 +144,10 @@ export default function HomeHero() {
             variants={glideFromLeft}
             className="mt-4 text-4xl font-bold leading-[1.1] tracking-tight text-[var(--foreground)] md:text-5xl xl:text-[3.5rem]"
           >
+            {/* Visible eyebrow inside the H1 so the main heading names the pharmacy and city for search */}
+            <span className="mb-3 block text-base font-semibold leading-snug tracking-normal text-[var(--muted)] md:text-lg">
+              iHealth Pharmacy, your independent pharmacy in Chilliwack, BC
+            </span>
             {headline.lead} <span className="text-[var(--brand)]">{headline.accent}</span>
           </motion.h1>
 

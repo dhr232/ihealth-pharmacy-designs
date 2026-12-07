@@ -5,12 +5,14 @@ import Footer from "../components/Footer";
 import PrescriptionFlow from "../components/prescriptions/PrescriptionFlow";
 import PrescriptionSidebar from "../components/prescriptions/PrescriptionSidebar";
 import { ChevronRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Prescription Refills — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Prescription Refills in Chilliwack",
   description:
     "Request a prescription refill online. Many in-stock refills are ready in under 30 minutes, with free delivery across Chilliwack.",
-};
+  path: "/prescription-refills",
+});
 
 export default function PrescriptionRefillsPage() {
   return (

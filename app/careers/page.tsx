@@ -7,13 +7,14 @@ import { BlurReveal } from "../components/MotionKit";
 import CareersForm from "./CareersForm";
 import { PHARMACY_INFO } from "@/data/pharmacy-info";
 import { OPEN_ROLES } from "@/data/careers";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Careers — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Pharmacy Jobs in Chilliwack — Careers",
   description:
     "Join the team at iHealth Pharmacy, an independent, family-run pharmacy on Yale Road in Chilliwack. Send us your resume online.",
-  alternates: { canonical: "/careers" },
-};
+  path: "/careers",
+});
 
 const DUTIES = [
   "Looking after patients at the counter and on the phone",

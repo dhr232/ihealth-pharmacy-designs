@@ -20,12 +20,14 @@ import {
 import { PHARMACY_INFO } from "@/data/pharmacy-info";
 import { getBookingUrl } from "@/lib/routes";
 import { isProvincialBookingOnly, GET_VACCINATED_URL } from "@/data/booking-services";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Vaccinations & Immunizations — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Vaccinations & Immunizations in Chilliwack",
   description:
-    "Flu shots, COVID-19 boosters, shingles, travel vaccines and routine immunizations. Walk in or book online — certified immunizing pharmacists in private clinical room.",
-};
+    "Flu shots, COVID-19 boosters, shingles, travel vaccines and routine immunizations, given by our pharmacists in a private room at iHealth Pharmacy in Chilliwack.",
+  path: "/vaccinations",
+});
 
 const VACCINES = [
   "Routine vaccinations",

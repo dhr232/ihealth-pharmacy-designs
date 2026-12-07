@@ -11,6 +11,8 @@ const nextConfig = {
     return [
       { source: "/pharmacists/dev-patel.png", destination: "/pharmacist-dev-patel-ihealth.jpg", permanent: false },
       { source: "/pharmacists/dev-patel.jpg", destination: "/pharmacist-dev-patel-ihealth.jpg", permanent: false },
+      // One page per topic for search: the vaccinations page lives at /vaccinations.
+      { source: "/services/vaccinations", destination: "/vaccinations", permanent: true },
     ];
   },
   async headers() {

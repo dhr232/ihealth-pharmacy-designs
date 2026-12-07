@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeftRight,
+  Briefcase,
   CalendarCheck,
   ChevronDown,
   ChevronRight,
@@ -168,7 +169,7 @@ export default function MobileNav({ items, top, homeHref, onHomeClick, onClose }
           {items.map((item) => {
             if (item.link) {
               const current = isCurrent(pathname, item.link);
-              const Icon = item.external ? Stethoscope : MapPin;
+              const Icon = item.external ? Stethoscope : item.link === "/careers" ? Briefcase : MapPin;
               return (
                 <li key={item.id}>
                   <Link

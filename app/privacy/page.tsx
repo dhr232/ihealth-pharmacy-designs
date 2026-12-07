@@ -3,12 +3,14 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { SectionReveal, BlurReveal } from "../components/MotionKit";
 import { ShieldCheck, Mail, FileText, Calendar } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
   description:
-    "How iHealth Pharmacy collects, uses, and protects your personal information. PIPEDA and BC PIPA aligned, written in plain English.",
-};
+    "How iHealth Pharmacy collects, uses and protects your personal information, written in plain English.",
+  path: "/privacy",
+});
 
 const LAST_UPDATED = "September 3, 2026";
 

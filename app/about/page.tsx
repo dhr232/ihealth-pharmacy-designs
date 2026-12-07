@@ -29,12 +29,14 @@ import {
 } from "lucide-react";
 import { PHARMACY_INFO } from "@/data/pharmacy-info";
 import { getBookingUrl } from "@/lib/routes";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Us — Family-Run Pharmacy in Chilliwack | iHealth Pharmacy",
+export const metadata: Metadata = pageMetadata({
+  title: "About Us — Family-Run Chilliwack Pharmacy",
   description:
     "iHealth is an independent, family-run pharmacy in Chilliwack, BC. Personal pharmacists who know you by name, free same-day delivery, and care for seniors and the families who look after them.",
-};
+  path: "/about",
+});
 
 // Shared link styles: 48px+ tall targets, visible keyboard focus, 200ms transitions
 const FOCUS =

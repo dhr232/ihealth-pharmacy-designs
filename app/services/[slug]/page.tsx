@@ -5,6 +5,7 @@ import Footer from "../../components/Footer";
 import { SectionReveal } from "../../components/MotionKit";
 import { CheckCircle, ArrowLeft, MessageCircle } from "lucide-react";
 import { getWhatsAppUrl } from "@/data/pharmacy-info";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 const SERVICES: Record<
   string,
@@ -17,28 +18,6 @@ const SERVICES: Record<
     cta: { label: string; href: string };
   }
 > = {
-  "minor-ailments": {
-    title: "Minor Ailments Clinic",
-    tagline: "Walk-in care for common health conditions",
-    description:
-      "Under British Columbia's expanded clinical pharmacist prescribing authority, our licensed pharmacists can assess your symptoms and prescribe prescription medications directly for common minor ailments and contraception — no doctor's appointment or walk-in clinic wait times needed.",
-    image: "/services/minor-ailments.jpg?v=20261004_fresh",
-    points: [
-      "Uncomplicated Urinary Tract Infections (UTIs)",
-      "Allergies, Hay Fever & Allergic Rhinitis",
-      "Cold Sores & Oral Ulcers",
-      "Pink Eye (Bacterial & Allergic Conjunctivitis)",
-      "Heartburn, Acid Reflux & Indigestion (GERD)",
-      "Shingles (Herpes Zoster assessment & antivirals)",
-      "Mild Acne & Rosacea",
-      "Eczema, Dermatitis & Skin Rashes",
-      "Insect Bites, Stings & Hives",
-      "Fungal Infections (Athlete's Foot, Ringworm, Jock Itch)",
-      "Musculoskeletal Sprains, Strains & Joint Aches",
-      "Contraceptive Management & Emergency Contraception",
-    ],
-    cta: { label: "Book Assessment on Platform", href: "/book?category=minor_ailments" },
-  },
   compounding: {
     title: "Custom Compounding",
     tagline: "Custom medications made specifically for you",
@@ -54,38 +33,6 @@ const SERVICES: Record<
       "Custom strengths and dosage forms",
     ],
     cta: { label: "Ask about compounding", href: "/contact" },
-  },
-  vaccinations: {
-    title: "Vaccinations & Injections",
-    tagline: "Stay protected with convenient immunizations",
-    description:
-      "We offer a full range of vaccines to help keep you and your family healthy. Walk in or book ahead — our trained pharmacists provide safe, professional immunizations in a private setting.",
-    image: "/services/vaccinations.jpg",
-    points: [
-      "Seasonal flu shots",
-      "Travel vaccines and consultations",
-      "Shingles vaccine",
-      "Routine immunizations",
-      "Vaccines for adults and seniors",
-      "Vaccination records and reminders",
-    ],
-    cta: { label: "Book Vaccination on Platform", href: "/book?service=routine-vaccination" },
-  },
-  "med-review": {
-    title: "Medication Review & Injections",
-    tagline: "One-on-one pharmacist care",
-    description:
-      "Book a private consultation with a pharmacist to review all your medications, check for interactions, and optimize your therapy. We also provide professional injections in a comfortable, private room.",
-    image: "/services/med-review.jpg?v=20261004b",
-    points: [
-      "Full medication review and interaction check",
-      "Personalized dosing schedule",
-      "Vitamin B12 and other injections",
-      "Vaccine administration",
-      "Private consultation room",
-      "Free medication review appointments",
-    ],
-    cta: { label: "Book a Consultation Online", href: "/book?service=medication-review-service" },
   },
   delivery: {
     title: "Free Prescription Delivery",
@@ -108,23 +55,20 @@ const SERVICES: Record<
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  return [
-    { slug: "minor-ailments" },
-    { slug: "compounding" },
-    { slug: "vaccinations" },
-    { slug: "med-review" },
-    { slug: "delivery" },
-  ];
+  // Minor ailments and medication review have their own pages under app/services, and
+  // /services/vaccinations redirects to /vaccinations (next.config.mjs).
+  return Object.keys(SERVICES).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
   const service = SERVICES[slug];
   if (!service) return { title: "Service not found" };
-  return {
-    title: `${service.title} — iHealth Pharmacy`,
+  return pageMetadata({
+    title: `${service.title} in Chilliwack`,
     description: service.description,
-  };
+    path: `/services/${slug}`,
+  });
 }
 
 export default async function ServicePage({ params }: { params: Params }) {
@@ -134,6 +78,17 @@ export default async function ServicePage({ params }: { params: Params }) {
 
   return (
     <div className="min-h-screen bg-white text-[var(--foreground)] antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Services", path: "/services" },
+              { name: service.title, path: `/services/${slug}` },
+            ]),
+          ),
+        }}
+      />
       <Header />
 
       <main className="mx-auto max-w-5xl px-5 py-14 lg:px-8">

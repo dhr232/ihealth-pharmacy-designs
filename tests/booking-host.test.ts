@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { bookingSubdomainRedirect, getBookingUrl, getMainSiteUrl } from "../lib/routes";
+import { bookingSubdomainRedirect, getBookingUrl, getMainSiteUrl, wwwRedirect } from "../lib/routes";
 import { middleware } from "../middleware";
 
 // Booking lives at ihealthpharmacy.ca/book only; booking.ihealthpharmacy.ca redirects there.
@@ -54,5 +54,23 @@ describe("retired booking subdomain", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("location")).toBeNull();
+  });
+});
+
+describe("www host", () => {
+  it("redirects www to the bare domain, keeping path and query", () => {
+    expect(wwwRedirect("www.ihealthpharmacy.ca", "/about", "?a=1")).toBe("https://ihealthpharmacy.ca/about?a=1");
+    expect(wwwRedirect("WWW.ihealthpharmacy.ca", "/", "")).toBe("https://ihealthpharmacy.ca/");
+  });
+
+  it("leaves every other host alone", () => {
+    expect(wwwRedirect("ihealthpharmacy.ca", "/about", "")).toBeNull();
+    expect(wwwRedirect("localhost:3000", "/", "")).toBeNull();
+  });
+
+  it("is applied by the middleware with a permanent redirect", () => {
+    const res = middleware(new NextRequest("https://www.ihealthpharmacy.ca/careers", { headers: { host: "www.ihealthpharmacy.ca" } }));
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://ihealthpharmacy.ca/careers");
   });
 });

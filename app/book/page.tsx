@@ -413,8 +413,12 @@ export default function BookPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
           <div className="text-center">
+            {/* Server-rendered heading so the page has an H1 before the wizard loads */}
+            <h1 className="mb-6 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              Book Your Pharmacy Appointment
+            </h1>
             <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-r-transparent" />
             <p className="mt-3 text-xs font-semibold text-slate-600">
               Loading booking system...
