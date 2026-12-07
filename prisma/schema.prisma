@@ -293,3 +293,24 @@ model PrescriptionRequest {
   @@index([email])
   @@index([phone])
 }
+
+// Job applications from the public /careers form. Every submission is also emailed to
+// info@ (with the resume attached). The resume file itself is stored privately in
+// <UPLOAD_DIR>/resumes and is downloadable only through the staff-only admin route.
+model JobApplication {
+  id                 String   @id @default(cuid())
+  fullName           String
+  email              String
+  phone              String
+  role               String
+  note               String?
+  resumeFile         String?  // stored file name in <UPLOAD_DIR>/resumes; null if storage was unavailable
+  resumeOriginalName String
+  resumeMimeType     String
+  resumeSize         Int
+  status             String   @default("NEW") // "NEW" | "REVIEWED"
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([createdAt])
+}

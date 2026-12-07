@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   Upload,
   Lock,
+  Briefcase,
 } from "lucide-react";
 import {
   clearAuth,
@@ -54,6 +55,7 @@ import { PostEditor } from "./components/PostEditor";
 import { AnnouncementEditor } from "./components/AnnouncementEditor";
 import { AppointmentsSection } from "./components/AppointmentsSection";
 import { FlyersSection } from "./components/FlyersSection";
+import { ApplicationsSection } from "./components/ApplicationsSection";
 import { OverviewSection } from "./components/OverviewSection";
 import { DataExportSection } from "./components/DataExportSection";
 import { Button } from "@/app/components/ui/button";
@@ -69,6 +71,7 @@ export type Tab =
   | "posts"
   | "announcements"
   | "flyers"
+  | "applications"
   | "pharmacists"
   | "export";
 
@@ -639,6 +642,15 @@ function Dashboard({
                 <span>Digital Flyers</span>
               </TabsTrigger>
 
+              {/* Job Applications Tab */}
+              <TabsTrigger
+                value="applications"
+                className="gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm"
+              >
+                <Briefcase size={15} />
+                <span>Applications</span>
+              </TabsTrigger>
+
               {/* Pharmacist Team Tab */}
               <TabsTrigger
                 value="pharmacists"
@@ -723,6 +735,10 @@ function Dashboard({
           </TabsContent>
 
           {/* Pharmacists Tab Content */}
+          <TabsContent value="applications" className="m-0 focus-visible:outline-none">
+            <ApplicationsSection onToast={pushToast} />
+          </TabsContent>
+
           <TabsContent value="pharmacists" className="m-0 focus-visible:outline-none">
             <PharmacistSection
               items={pharmacists}

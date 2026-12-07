@@ -716,6 +716,8 @@ export interface StaffFormAlert {
   fields: [string, string | undefined | null][];
   /** Patient email so staff can hit Reply */
   replyTo?: string;
+  /** Files to attach, e.g. a job applicant's resume */
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /**
@@ -748,6 +750,7 @@ export async function sendStaffFormAlert(alert: StaffFormAlert): Promise<SendEma
       subject,
       html,
       ...(alert.replyTo ? { replyTo: alert.replyTo } : {}),
+      ...(alert.attachments?.length ? { attachments: alert.attachments } : {}),
     });
     if (error) {
       console.error("[Resend Error] sendStaffFormAlert failed:", error);
@@ -757,6 +760,53 @@ export async function sendStaffFormAlert(alert: StaffFormAlert): Promise<SendEma
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error sending staff alert.";
     console.error("[Resend Exception] sendStaffFormAlert exception:", message);
+    return { success: false, error: message };
+  }
+}
+
+export interface ApplicationConfirmationData {
+  to: string;
+  firstName: string;
+  role: string;
+}
+
+/** Short "we received your application" note to a job applicant. Replies go to info@. */
+export async function sendApplicationConfirmationEmail({
+  to,
+  firstName,
+  role,
+}: ApplicationConfirmationData): Promise<SendEmailResult> {
+  const client = getResendClient();
+  if (!client) {
+    console.log(`[Resend Mock] sendApplicationConfirmationEmail -> To: ${to} | ${role}`);
+    return { success: true, mock: true };
+  }
+
+  const p = 'style="margin:0 0 14px"';
+  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1e2a44;max-width:560px">
+<p ${p}>Hi ${escapeHtml(firstName)},</p>
+<p ${p}>Thank you for applying for the <strong>${escapeHtml(role)}</strong> position at ${escapeHtml(PHARMACY_INFO.name)}. We have your application and resume, and our team will review it.</p>
+<p ${p}>If your experience is a good fit, we will contact you by phone or email to arrange a time to talk. You do not need to do anything else for now.</p>
+<p ${p}>Questions, or want to withdraw your application? Reply to this email or call us at ${escapeHtml(PHARMACY_INFO.phoneDisplay)}.</p>
+<p style="margin:24px 0 0">${escapeHtml(PHARMACY_INFO.name)}<br><span style="color:#5a6270">${escapeHtml(PHARMACY_INFO.address.full)}</span></p>
+</div>`;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: DEFAULT_FROM_EMAIL,
+      to,
+      subject: `We received your application - ${PHARMACY_INFO.name}`,
+      html,
+      replyTo: PHARMACY_INFO.email,
+    });
+    if (error) {
+      console.error("[Resend Error] sendApplicationConfirmationEmail failed:", error);
+      return { success: false, error: error.message || "Failed to send confirmation." };
+    }
+    return { success: true, id: data?.id };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error sending confirmation.";
+    console.error("[Resend Exception] sendApplicationConfirmationEmail exception:", message);
     return { success: false, error: message };
   }
 }

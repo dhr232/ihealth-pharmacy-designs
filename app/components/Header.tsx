@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Briefcase,
   ArrowLeftRight,
   Menu,
   X,
@@ -188,6 +189,13 @@ const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
             icon: Languages,
             iconClass: "border-purple-200/80 bg-purple-100 text-purple-700 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
             href: "/about#multilingual",
+          },
+          {
+            label: "Careers",
+            description: "Join our team: we are hiring a pharmacy assistant",
+            icon: Briefcase,
+            iconClass: "border-emerald-200/80 bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
+            href: "/careers",
           },
         ],
       },

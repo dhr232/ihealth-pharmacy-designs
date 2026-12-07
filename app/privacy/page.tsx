@@ -58,7 +58,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         </p>
         <p>
           Our online forms (prescription requests, transfers, vaccination and appointment
-          booking, newsletter sign-up, and general contact requests) are submitted to our own
+          booking, newsletter sign-up, general contact requests, and job applications) are submitted to our own
           servers. We use Resend, a transactional email service, to send a notification to our
           pharmacy inbox and, where applicable, a confirmation to you. If you choose to contact us
           or send photos via WhatsApp, that conversation is carried over Meta&apos;s WhatsApp
@@ -69,6 +69,24 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>
           We do not share your information with marketers or data brokers, and we do not sell
           personal information.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "careers",
+    title: "Job applications",
+    body: (
+      <>
+        <p>
+          If you apply for a job through our careers page, we collect your name, email, phone
+          number, the role you are applying for, your resume and any note you add. We use them only
+          to review your application and contact you about it.
+        </p>
+        <p>
+          Your application is emailed to our pharmacy inbox and kept in our staff-only system. Your
+          resume is never available on a public web page. To withdraw your application or ask us to
+          delete it, contact us using the details below.
         </p>
       </>
     ),

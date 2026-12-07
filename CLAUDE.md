@@ -53,7 +53,7 @@ Multi-page full-stack website for **iHealth Pharmacy** (Chilliwack, BC).
 ## Email and Notifications (one inbox rule)
 
 - **The one and only pharmacy email is `info@ihealthpharmacy.ca`** (`PHARMACY_INFO.email` in `data/pharmacy-info.ts`). Never add another contact address (no `hello@`, `pharmacy@`, Gmail, etc.) to pages, copy, schema or code. Always read it from `PHARMACY_INFO.email`.
-- **Every form submission must also email `info@ihealthpharmacy.ca`** (pharmacist notification), in addition to any confirmation sent to the patient. Today that covers: appointment booking (all services: minor ailments, vaccines, medication review, etc.) via `sendStaffBookingNotification`; new prescription, refill and transfer via `sendStaffRefillNotification`; contact form (`/api/contact`) and newsletter sign-up (`/api/newsletter/subscribe`) via `sendStaffFormAlert`. All live in `lib/resend.ts`.
+- **Every form submission must also email `info@ihealthpharmacy.ca`** (pharmacist notification), in addition to any confirmation sent to the patient. Today that covers: appointment booking (all services: minor ailments, vaccines, medication review, etc.) via `sendStaffBookingNotification`; new prescription, refill and transfer via `sendStaffRefillNotification`; contact form (`/api/contact`), newsletter sign-up (`/api/newsletter/subscribe`) and job applications (`/api/careers`, resume attached) via `sendStaffFormAlert`. All live in `lib/resend.ts`.
 - **Any new form or alert must follow the same pattern**: submit to our own `/api/...` route and send the staff alert to `DEFAULT_DISPENSARY_ALERT_EMAIL` (which is `PHARMACY_INFO.email`). Do not use third-party form services (Web3Forms etc.).
 - `DEFAULT_DISPENSARY_ALERT_EMAIL` is intentionally NOT overridable by an env var. The old `DISPENSARY_ALERT_EMAIL` variable is no longer read and can be deleted from Hostinger.
 - The Resend *sender* (`RESEND_FROM_EMAIL`, default `notifications@notifications.ihealthpharmacy.ca`) is a sending identity on a verified Resend domain, not a mailbox; change it only after verifying the new domain in Resend.
@@ -61,13 +61,17 @@ Multi-page full-stack website for **iHealth Pharmacy** (Chilliwack, BC).
 
 ## Routes
 
-Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies`
+Public: `/` `/about` `/contact` `/health-tips` `/blog/[slug]` `/services` `/services/[slug]` `/book` `/vaccinations` `/prescription-refills` `/transfer` `/care-program` `/subscribe` `/privacy` `/terms` `/cookies` `/careers`
 
 **Booking is `ihealthpharmacy.ca/book` only.** The old `booking.ihealthpharmacy.ca` subdomain is retired: it ran as a second copy of the site with its own Hostinger environment variables, and a variable missing there broke photo uploads. `middleware.ts` (via `bookingSubdomainRedirect` in `lib/routes.ts`) sends any page request on it to the same page on the main site with a 308, `/` -> `/book`. Always link with `getBookingUrl()`; never hard-code the subdomain. Once traffic to it has stopped, the subdomain can be deleted in hPanel (Domains > Subdomains).
 
 Admin (protected, 2FA): `/admin` `/admin/login`
 
 API routes under `/api/` -- all dynamic server-rendered.
+
+## Careers
+
+`/careers` form -> `POST /api/careers` (multipart). Open roles live in `OPEN_ROLES` in `data/careers.ts` (one role shows as fixed text, two or more as a dropdown). Each application is emailed to info@ with the resume attached, confirmed to the applicant (`sendApplicationConfirmationEmail`), and saved to the `JobApplication` table. Resumes (PDF/Word, 4 MB, file signature checked) are stored PRIVATELY in `<UPLOAD_DIR>/resumes` and downloadable only from the admin Applications tab (`/api/admin/applications/[id]/resume`); deleting an application deletes its resume. If storage or the database fails, the email still goes and the applicant still sees success.
 
 ## Layout
 

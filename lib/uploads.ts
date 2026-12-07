@@ -166,6 +166,42 @@ export function sweepExpiredPrescriptionPhotos(): void {
     .catch((err) => console.error("[Uploads] Prescription photo cleanup failed:", err));
 }
 
+// ---------------------------------------------------------------------------
+// Job application resumes: personal information, so they are PRIVATE like
+// prescription photos. Stored in <UPLOAD_DIR>/resumes under an unguessable name
+// (never served by /media) and read back only through the staff-only route
+// app/api/admin/applications/[id]/resume/route.ts. Deleted when the admin deletes
+// the application.
+// ---------------------------------------------------------------------------
+
+const RESUME_DIR = "resumes";
+const RESUME_FILENAME = /^[a-f0-9]{32}\.(pdf|doc|docx)$/;
+
+/** Saves a resume under an unguessable name and returns that stored file name. */
+export async function saveResume(body: Buffer, ext: ".pdf" | ".doc" | ".docx"): Promise<string> {
+  const root = getUploadRoot();
+  if (!root) throw new Error("UPLOAD_DIR is not configured.");
+  const filename = `${crypto.randomBytes(16).toString("hex")}${ext}`;
+  const dir = path.join(root, RESUME_DIR);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, filename), body);
+  return filename;
+}
+
+/** Maps a stored resume file name to its path on disk, or null if the name is not one we created. */
+export function resolveResume(filename: string): string | null {
+  const root = getUploadRoot();
+  if (!root || !RESUME_FILENAME.test(filename)) return null;
+  return path.join(root, RESUME_DIR, filename);
+}
+
+/** Deletes a stored resume. Missing files are ignored. */
+export async function deleteResume(filename: string): Promise<void> {
+  const filePath = resolveResume(filename);
+  if (!filePath) return;
+  await fs.unlink(filePath).catch(() => undefined);
+}
+
 /**
  * Resolves /media/<category>/<file> to a file on disk. Returns null for anything
  * outside the upload root, unknown categories, or unsupported file types.
