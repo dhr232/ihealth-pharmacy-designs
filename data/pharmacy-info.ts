@@ -104,6 +104,7 @@ export const PHARMACY_INFO = {
     college: "College of Pharmacists of British Columbia (CPBC)",
     association: "British Columbia Pharmacy Association (BCPhA)",
     licenseNotice: "Licensed Community Pharmacy under the Health Professions Act of BC",
+    // NIHB is deliberately not listed: the owner confirmed it is not billed here.
     directBilling: [
       "BC PharmaCare",
       "Medavie Blue Cross",
@@ -113,7 +114,6 @@ export const PHARMACY_INFO = {
       "Nexgen Rx",
       "RCMP",
       "Assure",
-      "Non-Insured Health Benefits (NIHB)",
       "MDM",
       "Claim Secure",
       "ESI Canada",

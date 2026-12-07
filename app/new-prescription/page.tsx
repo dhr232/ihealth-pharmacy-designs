@@ -5,12 +5,14 @@ import Footer from "../components/Footer";
 import PrescriptionFlow from "../components/prescriptions/PrescriptionFlow";
 import PrescriptionSidebar from "../components/prescriptions/PrescriptionSidebar";
 import { ChevronRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Submit New Prescription — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Submit a New Prescription in Chilliwack",
   description:
     "Upload a photo of your new prescription online. Reviewed by a pharmacist, with in-store pickup or free delivery across Chilliwack.",
-};
+  path: "/new-prescription",
+});
 
 export default function NewPrescriptionPage() {
   return (

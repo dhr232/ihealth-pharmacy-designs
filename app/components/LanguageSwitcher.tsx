@@ -417,18 +417,19 @@ export default function LanguageSwitcher() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Change language. Current: ${activeLanguage.label}`}
-        className="inline-flex h-11 w-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-slate-50/70 text-sm font-medium text-slate-700 shadow-xs transition hover:border-[var(--brand)] hover:bg-white hover:text-[var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-1 sm:w-auto sm:px-3"
+        className="inline-flex h-11 w-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-slate-50/70 text-sm font-medium text-slate-700 shadow-xs transition hover:border-[var(--brand)] hover:bg-white hover:text-[var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-1 sm:w-auto sm:px-3 xl:w-11 xl:px-0"
       >
         {translating ? (
           <Loader2 size={18} aria-hidden="true" className="animate-spin text-[var(--brand)]" />
         ) : (
           <Globe size={18} aria-hidden="true" className="text-slate-500" />
         )}
-        <span className="hidden sm:inline">{activeLanguage.label}</span>
+        {/* Desktop header is tight on space: globe only there; the menu lists every language */}
+        <span className="hidden sm:inline xl:hidden">{activeLanguage.label}</span>
         <ChevronDown
           size={12}
           aria-hidden="true"
-          className={`hidden transition-transform sm:block ${open ? "rotate-180" : ""}`}
+          className={`hidden transition-transform sm:block xl:hidden ${open ? "rotate-180" : ""}`}
         />
       </button>
 

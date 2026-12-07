@@ -13,6 +13,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { PHARMACY_INFO, getOpenStatus, getWhatsAppUrl } from "@/data/pharmacy-info";
+import AskAiSummary from "./AskAiSummary";
 
 interface FooterProps {
   logoHref?: string;
@@ -292,6 +293,11 @@ export default function Footer({ logoHref = "/" }: FooterProps = {}) {
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Ask an AI assistant to summarize the current page (citing ihealthpharmacy.ca) */}
+        <div className="mt-8 border-t border-slate-800/80 pt-8">
+          <AskAiSummary />
         </div>
 
         {/* Legal Bottom Bar */}

@@ -37,3 +37,12 @@ export function bookingSubdomainRedirect(
   const path = pathname === "/" || pathname === "" ? "/book" : pathname;
   return `${target}${path}${search}`;
 }
+
+/**
+ * Where a request on www.ihealthpharmacy.ca should go, or null for any other host. The site
+ * has one address (no www) so search engines do not index two copies of every page.
+ */
+export function wwwRedirect(host: string, pathname: string, search: string): string | null {
+  if (host.toLowerCase().split(":")[0] !== "www.ihealthpharmacy.ca") return null;
+  return `${MAIN_SITE_BASE}${pathname || "/"}${search}`;
+}

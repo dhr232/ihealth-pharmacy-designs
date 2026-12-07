@@ -19,6 +19,8 @@ import {
 import { MKT_01_POSTS } from "../../../data/blog-posts";
 import { getPostBySlug, getPublishedPosts } from "@/lib/content";
 import ScheduledGuard from "./ScheduledGuard";
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { isPostPublished } from "../../../data/blog-posts";
 
 // Posts live in the database. Pages are cached and refreshed on save from the
 // admin panel (revalidatePath), plus every 5 minutes so scheduled posts go live.
@@ -36,8 +38,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
-  if (!post) return { title: "Post not found — iHealth Pharmacy" };
-  return { title: `${post.title} — iHealth Pharmacy`, description: post.excerpt };
+  if (!post) return { title: "Post not found", robots: { index: false } };
+  const meta = pageMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    image: post.imageUrl || undefined,
+    type: "article",
+  });
+  // Drafts and posts scheduled for later stay out of search results until they go live
+  return isPostPublished(post) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 /* Enhanced markdown renderer: headings, bold, lists, and clinical callout blockquotes */
@@ -127,13 +137,43 @@ export default async function BlogPostPage({
   return (
     <>
       <Header />
+      {isPostPublished(post) && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                headline: post.title,
+                description: post.excerpt,
+                datePublished: post.publishedAt,
+                ...(post.imageUrl
+                  ? { image: post.imageUrl.startsWith("http") ? post.imageUrl : `${SITE_URL}${post.imageUrl}` }
+                  : {}),
+                author:
+                  post.author && post.author !== "iHealth Pharmacy"
+                    ? { "@type": "Person", name: post.author }
+                    : { "@type": "Organization", name: "iHealth Pharmacy", url: SITE_URL },
+                publisher: { "@id": `${SITE_URL}/#pharmacy` },
+                mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+                inLanguage: "en-CA",
+              },
+              breadcrumbJsonLd([
+                { name: "Health Tips", path: "/health-tips" },
+                { name: post.title, path: `/blog/${post.slug}` },
+              ]),
+            ]).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <ScheduledGuard post={post}>
         <main className="flex-1 bg-white">
           {isEditorial ? (
             /* Editorial Magazine Feature Layout */
           <article className="mx-auto max-w-4xl px-5 pb-20 pt-8 sm:px-6 lg:px-8">
             <Link
-              href="/health-tips/"
+              href="/health-tips"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand)] hover:underline"
             >
               <ArrowLeft size={16} />
@@ -292,7 +332,7 @@ export default async function BlogPostPage({
           /* Standard Article Layout (Preserved for existing posts) */
           <article className="mx-auto max-w-3xl px-5 pb-16 pt-10 lg:px-8">
             <Link
-              href="/health-tips/"
+              href="/health-tips"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand)] hover:underline"
             >
               <ArrowLeft size={16} />

@@ -2,7 +2,13 @@
 // (app/api/careers). To open or close a role, edit OPEN_ROLES. With a single role the
 // form shows it as fixed text; with two or more it shows a dropdown.
 
-export const OPEN_ROLES = ["Pharmacy assistant", "Pharmacist", "Front store staff", "Delivery driver"] as const;
+export const OPEN_ROLES = [
+  "Pharmacy assistant",
+  "Pharmacist",
+  "Licensed Practical Nurse (LPN)",
+  "Front store staff",
+  "Delivery driver",
+] as const;
 
 export const RESUME_MAX_BYTES = 4 * 1024 * 1024; // 4 MB
 export const RESUME_MAX_LABEL = "4 MB";

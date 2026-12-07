@@ -3,7 +3,6 @@
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Briefcase,
   RefreshCw,
   ArrowLeftRight,
   Menu,
@@ -191,13 +190,6 @@ const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
             iconClass: "border-purple-200/80 bg-purple-100 text-purple-700 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
             href: "/about#multilingual",
           },
-          {
-            label: "Careers",
-            description: "Join our team in Chilliwack",
-            icon: Briefcase,
-            iconClass: "border-emerald-200/80 bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
-            href: "/careers",
-          },
         ],
       },
       {
@@ -230,6 +222,7 @@ const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
   },
   // Off-site doctor booking (avee.health); opens in a new tab
   { id: 5, label: "Book a Doctor", link: "https://booking.avee.health/ATZ41", external: true },
+  { id: 6, label: "Careers", link: "/careers" },
   { id: 4, label: "Hours & Location", link: "/contact" },
 ];
 
@@ -310,9 +303,9 @@ export default function Header({ logoHref }: HeaderProps = {}) {
         </Link>
 
         {/* Desktop MegaMenu */}
-        <div className="hidden xl:block">
+        <nav aria-label="Main" className="hidden xl:block">
           <MegaMenu items={IHEALTH_NAV_ITEMS} theme="light" />
-        </div>
+        </nav>
 
         {/* Language switcher: one instance, visible at every width */}
         <div className="ml-auto xl:ml-0">
@@ -336,13 +329,14 @@ export default function Header({ logoHref }: HeaderProps = {}) {
             </div>
           </a>
 
-          {/* Primary action: transfer a prescription to iHealth */}
+          {/* Primary action: transfer a prescription to iHealth. Shown from 2xl only: at
+              1280-1535px the nav and phone number fill the bar (the hero leads with Transfer). */}
           <Link
             href="/transfer"
-            className="bg-[var(--brand-secondary)] hover:bg-[var(--brand-secondary-hover)] inline-flex shrink-0 items-center whitespace-nowrap gap-2 rounded-full px-4 py-2 text-xs font-bold text-white transition"
+            className="bg-[var(--brand-secondary)] hover:bg-[var(--brand-secondary-hover)] hidden 2xl:inline-flex shrink-0 items-center whitespace-nowrap gap-2 rounded-full px-4 py-2 text-xs font-bold text-white transition"
           >
             <ArrowLeftRight size={13} className="stroke-[2.5]" />
-            <span>Transfer to iHealth<span className="hidden 2xl:inline"> Pharmacy</span></span>
+            <span>Transfer to iHealth</span>
           </Link>
         </div>
 

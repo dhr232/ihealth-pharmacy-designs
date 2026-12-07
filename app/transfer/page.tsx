@@ -5,12 +5,14 @@ import Footer from "../components/Footer";
 import PrescriptionFlow from "../components/prescriptions/PrescriptionFlow";
 import PrescriptionSidebar from "../components/prescriptions/PrescriptionSidebar";
 import { ChevronRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Transfer Prescriptions — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Transfer Your Prescription to Chilliwack",
   description:
     "Switching to iHealth is free. Tell us your previous pharmacy and our pharmacists contact them to transfer your prescriptions for you.",
-};
+  path: "/transfer",
+});
 
 export default function TransferPage() {
   return (

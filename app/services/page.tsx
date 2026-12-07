@@ -55,7 +55,7 @@ const ALL_SERVICES = [
   {
     title: "Vaccinations & Injections",
     slug: "vaccinations",
-    href: "/services/vaccinations",
+    href: "/vaccinations",
     desc: "Flu shots, COVID-19 boosters, routine vaccinations, shingles, pneumonia, HPV, and travel vaccines administered safely by certified pharmacists.",
     icon: Syringe,
     badge: "Walk-ins & Booking",

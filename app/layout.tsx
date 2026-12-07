@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
 import ThemeApplier from "./components/ThemeApplier";
@@ -31,6 +32,7 @@ const inter = localFont({
 const playfair = localFont({
   variable: "--font-playfair",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/playfair-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/playfair-600.woff2", weight: "600", style: "normal" },
@@ -41,6 +43,7 @@ const playfair = localFont({
 const outfit = localFont({
   variable: "--font-outfit",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/outfit-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/outfit-500.woff2", weight: "500", style: "normal" },
@@ -52,6 +55,7 @@ const outfit = localFont({
 const ibmPlexSans = localFont({
   variable: "--font-ibm-plex-sans",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/ibm-plex-sans-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/ibm-plex-sans-500.woff2", weight: "500", style: "normal" },
@@ -63,6 +67,7 @@ const ibmPlexSans = localFont({
 const jetbrainsMono = localFont({
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/jetbrains-mono-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/jetbrains-mono-500.woff2", weight: "500", style: "normal" },
@@ -72,6 +77,7 @@ const jetbrainsMono = localFont({
 const quicksand = localFont({
   variable: "--font-quicksand",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/quicksand-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/quicksand-500.woff2", weight: "500", style: "normal" },
@@ -83,6 +89,7 @@ const quicksand = localFont({
 const plusJakarta = localFont({
   variable: "--font-plus-jakarta",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/plus-jakarta-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/plus-jakarta-500.woff2", weight: "500", style: "normal" },
@@ -95,6 +102,7 @@ const plusJakarta = localFont({
 const roboto = localFont({
   variable: "--font-roboto",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/roboto-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/roboto-500.woff2", weight: "500", style: "normal" },
@@ -105,6 +113,7 @@ const roboto = localFont({
 const spaceGrotesk = localFont({
   variable: "--font-space-grotesk",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/space-grotesk-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/space-grotesk-500.woff2", weight: "500", style: "normal" },
@@ -116,6 +125,7 @@ const spaceGrotesk = localFont({
 const manrope = localFont({
   variable: "--font-manrope",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/manrope-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/manrope-500.woff2", weight: "500", style: "normal" },
@@ -127,6 +137,7 @@ const manrope = localFont({
 const lora = localFont({
   variable: "--font-lora",
   display: "swap",
+  preload: false,
   src: [
     { path: "../public/fonts/lora-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/lora-500.woff2", weight: "500", style: "normal" },
@@ -135,7 +146,7 @@ const lora = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ihealthpharmacy.ca"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "iHealth Pharmacy — Independent Pharmacy in Chilliwack, BC",
     template: "%s | iHealth Pharmacy",
@@ -162,25 +173,17 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "iHealth Pharmacy — Independent Pharmacy in Chilliwack, BC",
     description:
       "Your neighbourhood independent pharmacy in Chilliwack. Fast refills, walk-in minor ailments prescribing, compliance packaging, and free same-day delivery.",
-    url: "https://ihealthpharmacy.ca",
-    siteName: "iHealth Pharmacy",
+    // No og:url here: this default is inherited by pages without their own Open Graph
+    // tags, and a fixed URL would label them all as the homepage. Pages built with
+    // pageMetadata() in lib/seo.ts set their own.
+    siteName: SITE_NAME,
     locale: "en_CA",
     type: "website",
-    images: [
-      {
-        url: "/services/all-services.jpg",
-        width: 1200,
-        height: 630,
-        alt: "iHealth Pharmacy Chilliwack, BC",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
@@ -216,14 +219,20 @@ export const viewport: Viewport = {
   themeColor: "#3D5FE0",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const pharmacyLd = {
   "@type": ["Pharmacy", "MedicalBusiness"],
+  "@id": `${SITE_URL}/#pharmacy`,
   name: PHARMACY_INFO.name,
   legalName: PHARMACY_INFO.legalName,
   description:
     "Independent community pharmacy in Chilliwack, BC offering prescription refills, minor ailments prescribing, custom compounding, medication reviews, and free same-day local delivery.",
-  url: "https://ihealthpharmacy.ca",
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon-512.png`,
+  image: [`${SITE_URL}/pharmacy-storefront.jpg`, `${SITE_URL}/services/all-services.jpg`],
+  email: PHARMACY_INFO.email,
+  hasMap: PHARMACY_INFO.address.googleListingUrl,
+  // Google Business Profile (maps "cid" link, stable even if the listing URL changes)
+  sameAs: ["https://maps.google.com/?cid=4975070730200846029"],
   telephone: `+1-${PHARMACY_INFO.phoneRaw}`,
   currenciesAccepted: "CAD",
   paymentAccepted: "Cash, Credit Card, Debit Card, Direct Insurance Billing",
@@ -240,8 +249,8 @@ const jsonLd = {
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: 49.1687,
-    longitude: -121.9545,
+    latitude: 49.1543712,
+    longitude: -121.9625737,
   },
   openingHoursSpecification: [
     {
@@ -287,6 +296,21 @@ const jsonLd = {
       },
     ],
   },
+};
+
+const websiteLd = {
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: PHARMACY_INFO.name,
+  alternateName: "iHealth Pharmacy Chilliwack",
+  url: SITE_URL,
+  inLanguage: "en-CA",
+  publisher: { "@id": `${SITE_URL}/#pharmacy` },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [pharmacyLd, websiteLd],
 };
 
 export default function RootLayout({

@@ -16,12 +16,14 @@ import {
   Users,
 } from "lucide-react";
 import { PHARMACY_INFO, getWhatsAppUrl } from "@/data/pharmacy-info";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Medication Review Consultation | iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Medication Review Consultation in Chilliwack",
   description:
     "A private, one-on-one medication review with a pharmacist at iHealth Pharmacy in Chilliwack. We go through everything you take and check that it works safely together.",
-};
+  path: "/services/med-review",
+});
 
 const BOOK_HREF = "/book?service=medication-review-service";
 

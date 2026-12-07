@@ -1,8 +1,10 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ihealthpharmacy.ca";
+  const baseUrl = SITE_URL;
 
+  // /_next is NOT blocked: Google needs the site's CSS and JavaScript to render pages.
   return {
     rules: [
       {
@@ -12,7 +14,6 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
           "/admin/*",
           "/api/*",
-          "/_next/*",
         ],
       },
     ],

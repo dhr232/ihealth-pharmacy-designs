@@ -3,12 +3,14 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { SectionReveal, BlurReveal } from "../components/MotionKit";
 import { Scale, FileText, Calendar, Mail } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use — iHealth Pharmacy Chilliwack",
+export const metadata: Metadata = pageMetadata({
+  title: "Terms of Use",
   description:
     "Terms of use for the iHealth Pharmacy website and online services. Plain-English summary of your rights and ours.",
-};
+  path: "/terms",
+});
 
 const LAST_UPDATED = "September 3, 2026";
 
