@@ -7,12 +7,9 @@ import { SITE_URL } from "@/lib/seo";
 // Refreshed hourly so new health-tips articles appear.
 export const revalidate = 3600;
 
-// NIHB is in the billing data but is not offered (see .agents/product-marketing.md).
-const NOT_OFFERED = /NIHB|Non-Insured/i;
-
 export async function GET() {
   const info = PHARMACY_INFO;
-  const plans = info.accreditation.directBilling.filter((p) => !NOT_OFFERED.test(p));
+  const plans = info.accreditation.directBilling;
   let posts: { slug: string; title: string; excerpt: string }[] = [];
   try {
     posts = await getPublishedPosts();
