@@ -94,7 +94,12 @@ export default function CookieBanner() {
     save({ necessary: true, analytics: false, marketing: false });
 
   return (
-    <div ref={containerRef} className="fixed bottom-4 left-4 z-40">
+    <div
+      ref={containerRef}
+      // z-50 while the panel is open so it sits above the text-size button (z-40), which
+      // otherwise covers the panel's left edge on phones; still below WhatsApp (z-60)
+      className={`fixed bottom-4 left-4 ${showPanel ? "z-50" : "z-40"}`}
+    >
       {/* Floating Popover Panel */}
       <AnimatePresence>
         {showPanel && (

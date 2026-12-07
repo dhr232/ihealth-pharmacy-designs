@@ -180,7 +180,9 @@ export default function CareersForm({ roles }: { roles: string[] }) {
             onSubmit={handleSubmit}
             noValidate
             exit={reduceMotion ? undefined : { opacity: 0, y: -8, transition: { duration: 0.2 } }}
-            className="grid gap-6"
+            // grid-cols-1 = minmax(0, 1fr): without it the column grows to fit a long resume
+            // file name and pushes every field past the card's edge
+            className="grid grid-cols-1 gap-6"
             aria-describedby={status === "error" ? "careers-server-error" : undefined}
           >
             {/* Honeypot for bots; hidden from people and screen readers */}
