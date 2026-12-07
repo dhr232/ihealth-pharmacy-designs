@@ -19,7 +19,7 @@ care easier, never to replace it.
 ## Primary audience
 
 1. **Seniors** managing several medications -- value patience, clear explanations, large
-   readable text, delivery, and blister packaging (MyHealthPack).
+   readable text, and delivery.
 2. **Caregivers** -- adult children and family members managing a parent's medications,
    often from a distance. Value one reliable contact, WhatsApp/phone access, synchronized
    refills, and delivery.
@@ -59,7 +59,7 @@ literal coverage fact), seamless, "compliant", "accredited", "certified" (see Cl
 - Direct billing to the insurers listed in `data/pharmacy-info.ts` `accreditation.directBilling`
   ("and more" / "most major insurers" is fine; never "all" or "100% coverage")
 - We contact the previous pharmacy for prescription transfers
-- MyHealthPack blister packaging; WhatsApp photo refills
+- WhatsApp photo refills
 
 ## Claims to avoid (legal / regulatory risk)
 

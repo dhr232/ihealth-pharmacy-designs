@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 
 const DUTIES = [
   "Looking after patients at the counter and on the phone",
-  "Preparing prescriptions and MyHealthPack blister packs as a team",
   "Getting orders out for our free same-day delivery across Chilliwack",
 ];
 
