@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertCircle, ArrowRight, CheckCircle2, FileText, Loader2, Upload, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, FileText, Loader2, Upload, X } from "lucide-react";
 import { PHARMACY_INFO } from "@/data/pharmacy-info";
 import { formatPhoneNumber, isValidEmail, isValidPhone } from "@/lib/validation";
 import {
@@ -271,25 +271,34 @@ export default function CareersForm({ roles }: { roles: string[] }) {
                   <label htmlFor="careers-role" className="mb-2 block text-base font-semibold">
                     Role you are applying for
                   </label>
-                  <select
-                    id="careers-role"
-                    data-field="role"
-                    value={role}
-                    onChange={(e) => {
-                      setRole(e.target.value);
-                      clearError("role");
-                    }}
-                    aria-invalid={!!errors.role}
-                    aria-describedby={describedBy("role")}
-                    className={`${inputBase} min-h-12 ${errors.role ? inputBad : inputOk}`}
-                  >
-                    <option value="">Choose a role</option>
-                    {roles.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
+                  <div className="relative">
+                    <select
+                      id="careers-role"
+                      data-field="role"
+                      value={role}
+                      onChange={(e) => {
+                        setRole(e.target.value);
+                        clearError("role");
+                      }}
+                      aria-invalid={!!errors.role}
+                      aria-describedby={describedBy("role")}
+                      className={`${inputBase} min-h-12 cursor-pointer appearance-none pr-12 ${role ? "" : "text-[var(--muted)]"} ${errors.role ? inputBad : inputOk}`}
+                    >
+                      <option value="" disabled>
+                        Choose a role
                       </option>
-                    ))}
-                  </select>
+                      {roles.map((r) => (
+                        <option key={r} value={r} className="text-[var(--foreground)]">
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={20}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+                    />
+                  </div>
                   <FieldError id="careers-role-error" message={errors.role} />
                 </>
               )}

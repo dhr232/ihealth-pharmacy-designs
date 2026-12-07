@@ -16,14 +16,12 @@ export const metadata: Metadata = {
 };
 
 const DUTIES = [
-  "Greeting patients at the counter and on the phone",
-  "Helping our pharmacists prepare prescriptions and MyHealthPack blister packs",
-  "Getting orders ready for our free same-day delivery across Chilliwack",
+  "Looking after patients at the counter and on the phone",
+  "Preparing prescriptions and MyHealthPack blister packs as a team",
+  "Getting orders out for our free same-day delivery across Chilliwack",
 ];
 
 export default function CareersPage() {
-  const roles = OPEN_ROLES.join(", ").toLowerCase();
-
   return (
     <div className="min-h-screen bg-white text-[var(--foreground)] antialiased">
       <Header />
@@ -48,8 +46,8 @@ export default function CareersPage() {
               </h1>
             </BlurReveal>
             <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-[var(--muted)]">
-              We are an independent, family-run pharmacy on Yale Road, and we are looking for a {roles} to
-              join our team. Send us your resume and a few details, and we will be in touch.
+              We are an independent, family-run pharmacy on Yale Road, and we are growing our team. Send us
+              your resume and a few details, and we will be in touch.
             </p>
           </div>
         </section>
@@ -66,7 +64,13 @@ export default function CareersPage() {
               <dl className="mt-8 grid gap-4 border-y border-[var(--border)] py-6 text-base">
                 <div className="grid grid-cols-[6.5rem_1fr] gap-3">
                   <dt className="text-[var(--muted)]">{OPEN_ROLES.length > 1 ? "Roles" : "Role"}</dt>
-                  <dd className="font-semibold">{OPEN_ROLES.join(", ")}</dd>
+                  <dd className="font-semibold">
+                    {OPEN_ROLES.map((r) => (
+                      <span key={r} className="block">
+                        {r}
+                      </span>
+                    ))}
+                  </dd>
                 </div>
                 <div className="grid grid-cols-[6.5rem_1fr] gap-3">
                   <dt className="text-[var(--muted)]">Where</dt>
@@ -87,7 +91,7 @@ export default function CareersPage() {
                 </div>
               </dl>
 
-              <h3 className="mt-8 text-base font-semibold">What the work looks like</h3>
+              <h3 className="mt-8 text-base font-semibold">The work we do together</h3>
               <ul className="mt-3 space-y-3">
                 {DUTIES.map((duty) => (
                   <li key={duty} className="flex gap-3 text-base leading-relaxed">

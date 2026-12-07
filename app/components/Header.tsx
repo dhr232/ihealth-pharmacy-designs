@@ -193,7 +193,7 @@ const IHEALTH_NAV_ITEMS: MegaMenuItem[] = [
           },
           {
             label: "Careers",
-            description: "Join our team: we are hiring a pharmacy assistant",
+            description: "Join our team in Chilliwack",
             icon: Briefcase,
             iconClass: "border-emerald-200/80 bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
             href: "/careers",
